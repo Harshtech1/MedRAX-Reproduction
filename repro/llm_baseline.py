@@ -21,6 +21,12 @@ Usage (repository root):
 import argparse
 import json
 import os
+
+# Tools draw figures from worker threads; a GUI backend (tkagg is the default on machines with
+# a display) aborts the process with "Tcl_AsyncDelete: async handler deleted by the wrong
+# thread". Use the non-interactive backend before anything imports matplotlib.
+if not os.environ.get("MPLBACKEND"):
+    os.environ["MPLBACKEND"] = "Agg"
 import re
 import sys
 import time

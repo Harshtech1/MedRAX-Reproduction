@@ -1,0 +1,11 @@
+{
+  "label": "smoke-slake-alone",
+  "n": 5,
+  "accuracy": 1.0,
+  "recall": 1.0,
+  "errors": 0,
+  "paper_medrax": {
+    "accuracy": 0.9035,
+    "recall": 0.9123
+  }
+}

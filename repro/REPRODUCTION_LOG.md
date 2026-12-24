@@ -43,6 +43,8 @@ uv pip install --python .venv/bin/python -e ".[dev]" \
 | P6 | `generator.py` reads answers with `message_text()` instead of raw `.content` | Gemini returns message content as a list of blocks (text plus thought signatures), not a string. `parse_final_json(msg.content)` would have failed on every Gemini answer and graded all of them wrong. | None for OpenAI. Required for Gemini. |
 | P7 | LLM-alone baseline `repro/llm_baseline.py` takes the letter from the answer's last line first | Uses the authors' GPT-4o baseline prompt verbatim and their `evaluate()`. GPT-4o answered with a bare letter, but Gemini reasons first and puts the letter on its last line, which `extract_letter` misses (a smoke-test answer "C" was graded as no answer). Falls back to `extract_letter`. | Baseline grading only. The MedRAX run's answers come from the agent's `{"final_answer": ...}` JSON. |
 
+| P8 | `MPLBACKEND=Agg` forced in `run.py`, `llm_baseline.py`, `slake_eval.py` (when unset or empty) | The runner calls tools from worker threads. The default matplotlib backend on this machine is `tkagg`, which is main-thread-only, so segmentation/grounding drawing aborted the MedRAX pilot at 27/97 (`Tcl_AsyncDelete: async handler deleted by the wrong thread`). Recorded answers were unaffected and the run resumed from `predictions.jsonl`. | None on answers (drawing backend only). |
+
 ### Run configuration (no code change)
 
 - `HF_HUB_CACHE=~/models/medrax` and `HF_HUB_OFFLINE=1` for every run. CheXagent's remote code
@@ -142,3 +144,15 @@ export HF_HUB_CACHE=~/models/medrax HF_HUB_OFFLINE=1 MEDRAX_MODEL_DIR=~/models/m
     --config experiments/ace_medrax/configs/gemini.json --label gemini-alone
 # add --set split_file=experiments/ace_medrax/splits/chestagentbench_pilot25_seed42.json for the pilot
 ```
+
+## Tables 2 and 4: datasets
+
+Provenance: `repro/evidence/datasets_slake_chexbench.json`.
+
+- **Table 4 (SLAKE):** `BoKelvin/SLAKE` (CC-BY-4.0) in `~/data/slake`. The paper's filter (English,
+  X-ray, close-ended) gives exactly **114 questions on 30 images**, matching the paper. Evaluator:
+  `repro/slake_eval.py` (exact-match accuracy and ground-truth-word recall). In the paper only
+  MedRAX was run; its baseline rows are copied from M4CXR. We run MedRAX and add Gemini-alone as a
+  control. Smoke test (Gemini-alone, flash, 5 questions): 5/5.
+- **Table 2 (CheXbench):** `StanfordAIMI/chexbench` is gated. This account gets 403; access needs a
+  request with CITI training and data-use agreements. **Blocked until access is granted.**
