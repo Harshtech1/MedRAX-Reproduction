@@ -243,6 +243,16 @@ class MedRAXGenerator:
             print(f"[MedRAXGenerator] {call_id} failed: {record['error']}")
 
         duration = time.time() - start
+        try:  # logging only (cost accounting); never affects the answer or the error field
+            usage = [m.usage_metadata for m in messages
+                     if isinstance(m, AIMessage) and getattr(m, "usage_metadata", None)]
+            record["usage"] = {
+                "llm_calls": len(usage),
+                "input_tokens": sum(u.get("input_tokens", 0) for u in usage),
+                "output_tokens": sum(u.get("output_tokens", 0) for u in usage),
+            }
+        except Exception as e:  # noqa: BLE001
+            record["usage"] = {"unavailable": f"{type(e).__name__}: {e}"}
         tool_calls = [
             {"name": c["name"], "args": c.get("args", {})}
             for m in messages

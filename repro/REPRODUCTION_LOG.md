@@ -178,3 +178,24 @@ Smoke tests (3 pilot questions): both run and parse, with CheXagent 0/3 and LLaV
 Segmentation spends about 99% of a call in its 300-dpi `savefig`, but in the 97-question pilot the
 agent called segmentation only 5 times. Across 2,500 questions the saving would be about 20
 minutes, which doesn't justify changing the authors' tool code. Not applied.
+
+## Pilot results (97 questions, 25 cases) and model choice
+
+Full report: `repro/PILOT_REPORT.md`.
+
+| Model | Gemini-alone | MedRAX | MedRAX − alone | MedRAX wins / losses |
+|---|---|---|---|---|
+| gemini-3.5-flash | 63.9% | 67.0% | +3.1 | 7 / 4 |
+| gemini-3.5-flash-lite | 72.2% | 62.9% | −9.3 | 5 / 14 |
+| paper (GPT-4o) | 56.4% | 63.1% | +6.7 | n/a |
+
+- **flash-lite:** in 7 of its 14 losses, the agent asked CheXagent to choose an option and
+  adopted CheXagent's wrong letter. No setup errors.
+- **flash:** one question hit the authors' 30-step limit (`GraphRecursionError`) and is graded
+  wrong, per the paper's rule.
+- **Choice: gemini-3.5-flash** for the full run. It reproduces the direction of the paper's claim
+  and is closer to GPT-4o's class. 97 questions can't establish either gap; the full run decides.
+- **Full-run setting:** `ace.test_workers=4`, the authors' default. Tool calls stay serialized
+  behind the runner's lock, so only LLM calls overlap. The pilot used 2 workers.
+- **Logging addition:** `generator.py` now records per-question LLM calls and token counts
+  (`usage` in `agent_runs.jsonl`). Logging only, guarded so it can't produce an error.
