@@ -1,6 +1,6 @@
 {
   "tool": "LlavaMedTool",
-  "started_utc": "2026-12-24T15:02:52.968882+00:00",
+  "started_utc": "2026-12-24T15:33:24.587985+00:00",
   "image": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg",
   "input": {
     "question": "Is there evidence of pleural effusion or pulmonary nodules?",
@@ -12,16 +12,16 @@
     "machine": "aarch64",
     "torch": "2.14.1+cu130",
     "torch_cuda": "13.0",
-    "transformers": "4.40.0",
+    "transformers": "4.46.0.dev0",
     "gpu": "NVIDIA GB10",
-    "git_commit": "c55985aa7e697ae5581257176522af341e2e51dc",
+    "git_commit": "ef4221da310c39be5d4b17bbe42e10212243cc17",
     "git_dirty": true,
     "bitsandbytes": "0.51.0",
     "torchxrayvision": "1.5.7",
     "accelerate": "1.16.0"
   },
-  "load_seconds": 33.89,
-  "run_seconds": 59.0,
+  "load_seconds": 59.32,
+  "run_seconds": 68.92,
   "output": [
     "No, the chest X-ray does not show any evidence of pleural effusion or pulmonary nodules.",
     {

@@ -1,6 +1,6 @@
 {
   "tool": "XRayVQATool",
-  "started_utc": "2026-12-24T15:21:53.858544+00:00",
+  "started_utc": "2026-12-24T15:28:44.934757+00:00",
   "image": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg",
   "input": {
     "image_paths": [
@@ -16,14 +16,14 @@
     "torch_cuda": "13.0",
     "transformers": "4.46.0.dev0",
     "gpu": "NVIDIA GB10",
-    "git_commit": "c55985aa7e697ae5581257176522af341e2e51dc",
+    "git_commit": "ef4221da310c39be5d4b17bbe42e10212243cc17",
     "git_dirty": true,
     "bitsandbytes": "0.51.0",
     "torchxrayvision": "1.5.7",
     "accelerate": "1.16.0"
   },
-  "load_seconds": 172.4,
-  "run_seconds": 4.83,
+  "load_seconds": 174.05,
+  "run_seconds": 2.83,
   "output": [
     {
       "response": "No"
@@ -38,5 +38,5 @@
     }
   ],
   "status": "ok",
-  "peak_gpu_mem_gib": 12.09
+  "peak_gpu_mem_gib": 12.12
 }

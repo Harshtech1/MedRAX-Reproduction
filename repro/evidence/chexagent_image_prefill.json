@@ -1,0 +1,133 @@
+{
+  "environment": {
+    "python": "3.11.18",
+    "machine": "aarch64",
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "transformers": "4.46.0.dev0",
+    "gpu": "NVIDIA GB10",
+    "git_commit": "ef4221da310c39be5d4b17bbe42e10212243cc17",
+    "git_dirty": true,
+    "bitsandbytes": "0.51.0",
+    "torchxrayvision": "1.5.7",
+    "accelerate": "1.16.0"
+  },
+  "results": {
+    "without_fix": [
+      {
+        "image": "figures/11583/figure_1.jpg",
+        "reference_finding": "bilateral nodular infiltrates with cavitation",
+        "prompt": "Describe the findings in this chest X-ray.",
+        "encode_calls": 0,
+        "response": "No significant findings."
+      },
+      {
+        "image": "figures/11583/figure_1.jpg",
+        "reference_finding": "bilateral nodular infiltrates with cavitation",
+        "prompt": "Are there pulmonary nodules?",
+        "encode_calls": 0,
+        "response": "No"
+      },
+      {
+        "image": "figures/10698/figure_1.jpg",
+        "reference_finding": "large mass at the lower thoracic wall (fibrous tumour)",
+        "prompt": "Describe the findings in this chest X-ray.",
+        "encode_calls": 0,
+        "response": "No significant findings."
+      },
+      {
+        "image": "figures/10698/figure_1.jpg",
+        "reference_finding": "large mass at the lower thoracic wall (fibrous tumour)",
+        "prompt": "Are there pulmonary nodules?",
+        "encode_calls": 0,
+        "response": "No"
+      },
+      {
+        "image": "figures/6399/figure_1.jpg",
+        "reference_finding": "bilateral perihilar fine reticular infiltrates (PCP)",
+        "prompt": "Describe the findings in this chest X-ray.",
+        "encode_calls": 0,
+        "response": "No significant findings."
+      },
+      {
+        "image": "figures/6399/figure_1.jpg",
+        "reference_finding": "bilateral perihilar fine reticular infiltrates (PCP)",
+        "prompt": "Are there pulmonary nodules?",
+        "encode_calls": 0,
+        "response": "No"
+      },
+      {
+        "image": "figures/1767/figure_4.jpg",
+        "reference_finding": "mediastinal air",
+        "prompt": "Describe the findings in this chest X-ray.",
+        "encode_calls": 0,
+        "response": "No significant findings."
+      },
+      {
+        "image": "figures/1767/figure_4.jpg",
+        "reference_finding": "mediastinal air",
+        "prompt": "Are there pulmonary nodules?",
+        "encode_calls": 0,
+        "response": "No"
+      }
+    ],
+    "with_fix": [
+      {
+        "image": "figures/11583/figure_1.jpg",
+        "reference_finding": "bilateral nodular infiltrates with cavitation",
+        "prompt": "Describe the findings in this chest X-ray.",
+        "encode_calls": 1,
+        "response": " initial chest x-ray showing bilateral patchy opacities"
+      },
+      {
+        "image": "figures/11583/figure_1.jpg",
+        "reference_finding": "bilateral nodular infiltrates with cavitation",
+        "prompt": "Are there pulmonary nodules?",
+        "encode_calls": 1,
+        "response": "Yes"
+      },
+      {
+        "image": "figures/10698/figure_1.jpg",
+        "reference_finding": "large mass at the lower thoracic wall (fibrous tumour)",
+        "prompt": "Describe the findings in this chest X-ray.",
+        "encode_calls": 1,
+        "response": "<|ref|> Lung Opacity <|/ref|> <|box|> (64,24),(92,54) <|/box|>"
+      },
+      {
+        "image": "figures/10698/figure_1.jpg",
+        "reference_finding": "large mass at the lower thoracic wall (fibrous tumour)",
+        "prompt": "Are there pulmonary nodules?",
+        "encode_calls": 1,
+        "response": "Yes"
+      },
+      {
+        "image": "figures/6399/figure_1.jpg",
+        "reference_finding": "bilateral perihilar fine reticular infiltrates (PCP)",
+        "prompt": "Describe the findings in this chest X-ray.",
+        "encode_calls": 1,
+        "response": "<|ref|> ILD <|/ref|> <|box|> (8,8),(45,77) <|/box|> <|ref|> ILD <|/ref|> <|box|> (54,9),(95,80) <|/box|>"
+      },
+      {
+        "image": "figures/6399/figure_1.jpg",
+        "reference_finding": "bilateral perihilar fine reticular infiltrates (PCP)",
+        "prompt": "Are there pulmonary nodules?",
+        "encode_calls": 1,
+        "response": "No"
+      },
+      {
+        "image": "figures/1767/figure_4.jpg",
+        "reference_finding": "mediastinal air",
+        "prompt": "Describe the findings in this chest X-ray.",
+        "encode_calls": 1,
+        "response": "<|ref|> Consolidation <|/ref|> <|box|> (28,50),(40,62) <|/box|> <|ref|> Cardiomegaly <|/ref|> <|box|> (32,48),(78,72) <|/box|>"
+      },
+      {
+        "image": "figures/1767/figure_4.jpg",
+        "reference_finding": "mediastinal air",
+        "prompt": "Are there pulmonary nodules?",
+        "encode_calls": 1,
+        "response": "No"
+      }
+    ]
+  }
+}

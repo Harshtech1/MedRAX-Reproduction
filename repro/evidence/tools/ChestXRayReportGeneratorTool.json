@@ -1,6 +1,6 @@
 {
   "tool": "ChestXRayReportGeneratorTool",
-  "started_utc": "2026-12-24T15:01:14.374357+00:00",
+  "started_utc": "2026-12-24T15:28:20.717564+00:00",
   "image": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg",
   "input": {
     "image_path": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg"
@@ -13,14 +13,14 @@
     "torch_cuda": "13.0",
     "transformers": "4.46.0.dev0",
     "gpu": "NVIDIA GB10",
-    "git_commit": "c55985aa7e697ae5581257176522af341e2e51dc",
+    "git_commit": "ef4221da310c39be5d4b17bbe42e10212243cc17",
     "git_dirty": true,
     "bitsandbytes": "0.51.0",
     "torchxrayvision": "1.5.7",
     "accelerate": "1.16.0"
   },
-  "load_seconds": 4.76,
-  "run_seconds": 5.22,
+  "load_seconds": 19.68,
+  "run_seconds": 3.5,
   "output": [
     "CHEST X-RAY REPORT\n\nFINDINGS:\nthe cardiomediastinal silhouette is normal. diffuse patchy opacities are seen throughout the lungs, predominantly in the lower lobes. there are no pleural or significant bony abnormalities.\n\nIMPRESSION:\n1. diffuse bilateral pulmonary nodules, consistent with metastatic disease. 2. small left pleural effusion. 3. no evidence of pneumothorax.",
     {

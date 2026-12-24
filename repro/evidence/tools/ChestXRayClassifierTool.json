@@ -1,6 +1,6 @@
 {
   "tool": "ChestXRayClassifierTool",
-  "started_utc": "2026-12-24T14:44:04.266834+00:00",
+  "started_utc": "2026-12-24T15:26:09.204615+00:00",
   "image": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg",
   "input": {
     "image_path": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg"
@@ -13,14 +13,14 @@
     "torch_cuda": "13.0",
     "transformers": "4.46.0.dev0",
     "gpu": "NVIDIA GB10",
-    "git_commit": "d243cc50348fa0f0c219cc623e2cf26b906be676",
-    "git_dirty": true,
+    "git_commit": "ef4221da310c39be5d4b17bbe42e10212243cc17",
+    "git_dirty": false,
     "bitsandbytes": "0.51.0",
     "torchxrayvision": "1.5.7",
     "accelerate": "1.16.0"
   },
-  "load_seconds": 17.72,
-  "run_seconds": 1.1,
+  "load_seconds": 4.29,
+  "run_seconds": 1.29,
   "output": [
     {
       "Atelectasis": "0.18844174",

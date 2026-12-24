@@ -73,7 +73,8 @@ def environment() -> dict:
         "transformers": transformers.__version__,
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
         "git_commit": git("rev-parse", "HEAD"),
-        "git_dirty": bool(git("status", "--porcelain")),
+        # Ignore repro/evidence/: these scripts write their own records there.
+        "git_dirty": bool(git("status", "--porcelain", "--", ".", ":(exclude)repro/evidence")),
     }
     for pkg in ("bitsandbytes", "torchxrayvision", "accelerate"):
         try:
