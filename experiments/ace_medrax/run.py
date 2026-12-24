@@ -95,9 +95,8 @@ def resolve_model_dir(medrax_cfg: Dict[str, Any]) -> str:
 
 def build_generator(config: Dict[str, Any], run_log_path: str):
     # Imported lazily so `--help` and config errors don't pay for loading torch/gradio.
-    from langchain_openai import ChatOpenAI
-
     from main import build_tools
+    from medrax.llm import build_controller_llm
     from medrax.utils import load_prompts_from_file
 
     from .generator import MedRAXGenerator, SerializedToolAgent
@@ -107,14 +106,17 @@ def build_generator(config: Dict[str, Any], run_log_path: str):
     print(f"Loading MedRAX tools {m['tools']} (weights in {model_dir}, device {m['device']})")
     tools = build_tools(m["tools"], model_dir=model_dir, temp_dir=m["temp_dir"], device=m["device"])
 
-    openai_kwargs = {}
-    if api_key := os.getenv("OPENAI_API_KEY"):
-        openai_kwargs["api_key"] = api_key
-    if base_url := os.getenv("OPENAI_BASE_URL"):
-        openai_kwargs["base_url"] = base_url
-    llm = ChatOpenAI(
-        model=m["model"], temperature=m["temperature"], top_p=m["top_p"], **openai_kwargs
+    # Controller LLM. Provider defaults to OpenAI (the paper's GPT-4o); Gemini is an explicit,
+    # documented substitution selected with medrax.provider="gemini". No silent fallback.
+    llm = build_controller_llm(
+        m.get("provider", "openai"),
+        m["model"],
+        temperature=m["temperature"],
+        top_p=m["top_p"],
+        vertexai=m.get("vertexai"),
+        max_retries=m.get("max_retries", 6),
     )
+    print(f"Controller LLM: provider={m.get('provider', 'openai')} model={m['model']}")
 
     # The system prompt (base + playbook) is passed per call by MedRAXGenerator, so the agent
     # itself gets an empty one and no checkpointer (each question starts from a clean state).

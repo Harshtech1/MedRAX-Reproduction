@@ -178,3 +178,4 @@ chestagentbench/
 
 # ACE experiment outputs (playbooks, predictions, agent traces)
 experiments/ace_medrax/results/
+/chestagentbench

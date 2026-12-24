@@ -39,6 +39,10 @@ uv pip install --python .venv/bin/python -e ".[dev]" \
 | P3 | `pyarrow>=10.0.0` → `pyarrow==18.1.0` | The unpinned resolve picked 27.0.0, which requires NumPy ≥ 2. Upstream requires `numpy<2`, and CheXagent's remote code imports pyarrow, so CheXagent failed to load. | None (import compatibility only). |
 | P4 | CheXagent image prefill: `_enable_chexagent_image_prefill` in `medrax/tools/xray_vqa.py` | **CheXagent never saw its images.** Its remote code encodes images only when `past_key_values is None`, but `generate()` at the pinned transformers passes an empty `DynamicCache` on the first step. Measured: **0** calls to `visual.encode` per query, and the same answer ("No significant findings.") for four clearly abnormal X-rays. The fix passes `None` while the cache is still empty, which is the state the remote code was written for; later decoding steps are unchanged. After the fix: exactly 1 encode call per query and image-specific answers. Evidence: `repro/check_chexagent_prefill.py` → `repro/evidence/chexagent_image_prefill.json`. | **Large.** CheXagent is both a MedRAX tool and a paper baseline. Without P4 it answers from text alone. The authors' `experiments/benchmark_chexagent.py` calls `generate()` the same way and needs the same fix before the CheXagent baseline is run. |
 
+| P5 | Controller LLM factory `medrax/llm.py`; `run.py` builds the LLM through it | Gemini controller substitution (see below). Provider is explicit (`medrax.provider`); a missing key is an error, never a silent switch of provider. Default stays `openai` (upstream behaviour). | Changes the controller only when a config selects Gemini. |
+| P6 | `generator.py` reads answers with `message_text()` instead of raw `.content` | Gemini returns message content as a list of blocks (text plus thought signatures), not a string. `parse_final_json(msg.content)` would have failed on every Gemini answer and graded all of them wrong. | None for OpenAI. Required for Gemini. |
+| P7 | LLM-alone baseline `repro/llm_baseline.py` takes the letter from the answer's last line first | Uses the authors' GPT-4o baseline prompt verbatim and their `evaluate()`. GPT-4o answered with a bare letter, but Gemini reasons first and puts the letter on its last line, which `extract_letter` misses (a smoke-test answer "C" was graded as no answer). Falls back to `extract_letter`. | Baseline grading only. The MedRAX run's answers come from the agent's `{"final_answer": ...}` JSON. |
+
 ### Run configuration (no code change)
 
 - `HF_HUB_CACHE=~/models/medrax` and `HF_HUB_OFFLINE=1` for every run. CheXagent's remote code
@@ -103,6 +107,38 @@ Downloaded by `repro/download_models.py`; record in `repro/evidence/model_revisi
   skewed (B 43%, C 30%), so a model that never sees the image can still score well above the
   16.7% chance level.
 
-- **Controller LLM.** The paper used GPT-4o (early 2025). The authors' README warns that the
-  model behind `gpt-4o` has changed since, so the reproduction compares MedRAX with a GPT-4o-only
-  baseline run on the same model at the same time, rather than chasing 63.1% exactly. Not yet chosen.
+- **Controller LLM: Gemini (decided 2026-12-24).** A documented *controller substitution* for
+  the paper's GPT-4o. Results test the paper's claim (MedRAX with tools beats the same LLM alone)
+  on the same model, data and grading. They are not the paper's absolute numbers, which the
+  authors themselves say are no longer comparable because `gpt-4o` has changed.
+
+## Controller: Gemini on Vertex AI
+
+- **Access:** the key is a Vertex AI express-mode key (`AQ.` prefix). It's refused by
+  `generativelanguage.googleapis.com` and works on `aiplatform.googleapis.com`
+  (`medrax.vertexai: true`). Models available to the project: `gemini-3.5-flash-lite`,
+  `gemini-3.5-flash`. Billing is on (paid tier).
+- **Settings:** temperature 0.2 and top-p 0.95 (paper), 8 retries on transient errors.
+  Config: `experiments/ace_medrax/configs/gemini.json`.
+- **Splits:** `splits/chestagentbench_full.json` (all 609 cases, 2,500 questions) and
+  `splits/chestagentbench_pilot25_seed42.json` (25 random cases, 97 questions).
+
+### Smoke tests
+
+| Run | Questions | Result | Notes |
+|---|---|---|---|
+| Gemini-alone, flash-lite | 3 | 2/3 | Exposed the last-line letter issue (P7). Rerun pending. |
+| MedRAX + Gemini flash-lite, all six tools | 2 | 2/2 | Real tool calls (CheXagent, classifier), JSON answers parsed, no follow-up needed, 9–13 s per question. |
+
+Commands:
+
+```bash
+export HF_HUB_CACHE=~/models/medrax HF_HUB_OFFLINE=1 MEDRAX_MODEL_DIR=~/models/medrax
+# MedRAX
+.venv/bin/python -m experiments.ace_medrax.run --mode eval \
+    --config experiments/ace_medrax/configs/gemini.json --label medrax-gemini
+# Gemini alone
+.venv/bin/python repro/llm_baseline.py \
+    --config experiments/ace_medrax/configs/gemini.json --label gemini-alone
+# add --set split_file=experiments/ace_medrax/splits/chestagentbench_pilot25_seed42.json for the pilot
+```

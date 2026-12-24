@@ -1,0 +1,20 @@
+{
+  "split_file": "experiments/ace_medrax/splits/chestagentbench_full.json",
+  "split": {
+    "n_train_cases": 0,
+    "n_val_cases": 0,
+    "seed": 42
+  },
+  "medrax": {
+    "provider": "gemini",
+    "vertexai": true,
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_retries": 8
+  },
+  "ace": {
+    "test_workers": 2
+  },
+  "save_dir": "repro/runs"
+}

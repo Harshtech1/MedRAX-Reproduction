@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
 from medrax.agent import Agent
+from medrax.llm import message_text
 from medrax.utils import add_playbook_to_prompt
 
 from experiments.ace.playbook_utils import parse_playbook_line
@@ -83,7 +84,7 @@ def format_trace(messages: List[Any], max_tool_output_chars: int = 1500) -> str:
         if isinstance(msg, (SystemMessage, HumanMessage)):
             continue
         if isinstance(msg, AIMessage):
-            content = msg.content if isinstance(msg.content, str) else json.dumps(msg.content)
+            content = message_text(msg)  # Gemini returns content blocks, not a string
             if content.strip():
                 lines.append(f"ASSISTANT: {content.strip()}")
             for call in msg.tool_calls or []:
@@ -215,7 +216,7 @@ class MedRAXGenerator:
             run_config = {"recursion_limit": self.max_agent_steps}
             state = self.agent.workflow.invoke({"messages": messages}, run_config)
             messages = state["messages"]
-            parsed = parse_final_json(messages[-1].content if messages else "")
+            parsed = parse_final_json(message_text(messages[-1]) if messages else "")
 
             if parsed is None:
                 # Same fallback as the original benchmark notebook: ask for the choice.
@@ -224,7 +225,7 @@ class MedRAXGenerator:
                     {"messages": messages + [HumanMessage(content=FOLLOWUP_PROMPT)]}, run_config
                 )
                 messages = state["messages"]
-                parsed = parse_final_json(messages[-1].content if messages else "")
+                parsed = parse_final_json(message_text(messages[-1]) if messages else "")
 
             trace = format_trace(messages, self.max_tool_output_chars)
             if parsed is not None:
