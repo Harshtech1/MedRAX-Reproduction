@@ -51,9 +51,9 @@ dependencies = [
     "gradio>=5.0.0",
     "opencv-python>=4.8.0",
     "matplotlib>=3.8.0",
-    "diffusers>=0.20.0",
+    "diffusers==0.31.0",  # newer releases need a newer transformers than the pinned commit (Dinov2WithRegistersConfig)
     "pydicom>=2.3.0",
-    "gdcm>=1.0.0",
+    "python-gdcm>=3.0.10",  # DGX Spark: `gdcm` has no aarch64 wheels; python-gdcm provides the same `gdcm` module
     "pylibjpeg>=1.0.0",
     "jupyter>=1.0.0",
     "albumentations>=1.0.0",
