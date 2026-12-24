@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.6288659793814433,
+  "correct": 61,
+  "total": 97,
+  "agent_errors": 0,
+  "no_answer": 0,
+  "per_category": {
+    "characterization": {
+      "correct": 26,
+      "total": 39,
+      "accuracy": 0.6666666666666666
+    },
+    "classification": {
+      "correct": 39,
+      "total": 61,
+      "accuracy": 0.639344262295082
+    },
+    "comparison": {
+      "correct": 25,
+      "total": 38,
+      "accuracy": 0.6578947368421053
+    },
+    "detection": {
+      "correct": 19,
+      "total": 37,
+      "accuracy": 0.5135135135135135
+    },
+    "diagnosis": {
+      "correct": 29,
+      "total": 41,
+      "accuracy": 0.7073170731707317
+    },
+    "localization": {
+      "correct": 22,
+      "total": 36,
+      "accuracy": 0.6111111111111112
+    },
+    "reasoning": {
+      "correct": 61,
+      "total": 97,
+      "accuracy": 0.6288659793814433
+    },
+    "relationship": {
+      "correct": 23,
+      "total": 39,
+      "accuracy": 0.5897435897435898
+    }
+  },
+  "run_label": "pilot-medrax-gemini-3.5-flash-lite",
+  "agent_model": "gemini-3.5-flash-lite"
+}

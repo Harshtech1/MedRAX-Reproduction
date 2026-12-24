@@ -1,0 +1,46 @@
+{
+  "accuracy": 0.0,
+  "correct": 0,
+  "total": 3,
+  "agent_errors": 0,
+  "no_answer": 0,
+  "per_category": {
+    "characterization": {
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0
+    },
+    "classification": {
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0
+    },
+    "comparison": {
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0
+    },
+    "detection": {
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0
+    },
+    "diagnosis": {
+      "correct": 0,
+      "total": 2,
+      "accuracy": 0.0
+    },
+    "reasoning": {
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0
+    },
+    "relationship": {
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0
+    }
+  },
+  "run_label": "smoke-chexagent-alone",
+  "agent_model": "StanfordAIMI/CheXagent-2-3b"
+}

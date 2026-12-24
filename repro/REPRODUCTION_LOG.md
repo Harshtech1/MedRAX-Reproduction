@@ -156,3 +156,25 @@ Provenance: `repro/evidence/datasets_slake_chexbench.json`.
   control. Smoke test (Gemini-alone, flash, 5 questions): 5/5.
 - **Table 2 (CheXbench):** `StanfordAIMI/chexbench` is gated. This account gets 403; access needs a
   request with CITI training and data-use agreements. **Blocked until access is granted.**
+
+## Local baselines (Table 1: CheXagent, LLaVA-Med)
+
+`repro/local_baseline.py` reproduces the authors' baseline scripts, in-process, through the shared
+`evaluate()`:
+- **CheXagent:** verbatim system and question prompts, all images, greedy decoding with
+  max_new_tokens 512, the authors' `validate_answer`. Loaded via `XRayVQATool`, so P4 applies. The
+  official `experiments/benchmark_chexagent.py` lacks P4, so there CheXagent never sees the images.
+- **LLaVA-Med:** the authors served it with a controller/worker; here it runs in-process with the
+  same weights (8-bit). Everything else follows their request: the `mistral_instruct` template,
+  the prompt followed by `<image>` (their `system_prompt` is never added to the conversation), the
+  first image only, padded to 640×640, sampling with temperature 0.5, top_p 1.0 and
+  max_new_tokens 150, up to 3 attempts, and the authors' `validate_answer`. Seeded per question.
+- **Llama-3.2-90B:** not run; the model is not available on this machine or through the Vertex key.
+
+Smoke tests (3 pilot questions): both run and parse, with CheXagent 0/3 and LLaVA-Med 2/3.
+
+## Decision: segmentation visualization (planned P9) not applied
+
+Segmentation spends about 99% of a call in its 300-dpi `savefig`, but in the 97-question pilot the
+agent called segmentation only 5 times. Across 2,500 questions the saving would be about 20
+minutes, which doesn't justify changing the authors' tool code. Not applied.
