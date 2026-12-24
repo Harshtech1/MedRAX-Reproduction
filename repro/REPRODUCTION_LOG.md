@@ -36,6 +36,17 @@ uv pip install --python .venv/bin/python -e ".[dev]" \
 |---|---|---|---|
 | P1 | `gdcm` → `python-gdcm>=3.0.10` in `pyproject.toml` | `gdcm` has no aarch64 wheels. `python-gdcm` ships the same `gdcm` module that pydicom uses. MedRAX code never imports it directly. | None. It only decodes compressed DICOM, and ChestAgentBench images are JPEG. |
 | P2 | `diffusers>=0.20.0` → `diffusers==0.31.0` | The unpinned resolve picked 0.39.0, which imports `Dinov2WithRegistersConfig` from transformers. That class doesn't exist at the pinned transformers commit, so `medrax.tools` failed to import. 0.31.0 dates from the same period as that transformers version. | None. Only the RoentGen generation tool uses diffusers, and it isn't in the benchmark tool set. |
+| P3 | `pyarrow>=10.0.0` → `pyarrow==18.1.0` | The unpinned resolve picked 27.0.0, which requires NumPy ≥ 2. Upstream requires `numpy<2`, and CheXagent's remote code imports pyarrow, so CheXagent failed to load. | None (import compatibility only). |
+| P4 | CheXagent image prefill: `_enable_chexagent_image_prefill` in `medrax/tools/xray_vqa.py` | **CheXagent never saw its images.** Its remote code encodes images only when `past_key_values is None`, but `generate()` at the pinned transformers passes an empty `DynamicCache` on the first step. Measured: **0** calls to `visual.encode` per query, and the same answer ("No significant findings.") for four clearly abnormal X-rays. The fix passes `None` while the cache is still empty, which is the state the remote code was written for; later decoding steps are unchanged. After the fix: exactly 1 encode call per query and image-specific answers. Evidence: `repro/check_chexagent_prefill.py` → `repro/evidence/chexagent_image_prefill.json`. | **Large.** CheXagent is both a MedRAX tool and a paper baseline. Without P4 it answers from text alone. The authors' `experiments/benchmark_chexagent.py` calls `generate()` the same way and needs the same fix before the CheXagent baseline is run. |
+
+### Run configuration (no code change)
+
+- `HF_HUB_CACHE=~/models/medrax` and `HF_HUB_OFFLINE=1` for every run. CheXagent's remote code
+  (XraySigLIP) and LLaVA-Med's vision tower (CLIP) load nested models without MedRAX's
+  `cache_dir`. Making the default cache the same folder keeps every load on the recorded
+  revisions, and offline mode stops a silent download of a different revision.
+- `repro/download_models.py` downloads by commit SHA and writes `refs/main` → that SHA, so
+  requests for `main` resolve to the recorded revision while offline.
 
 ## Benchmark data
 
@@ -61,14 +72,36 @@ Each tool is built with the official factory `main.build_tools` (paper settings)
 |---|---|---|---|
 | ChestXRayClassifierTool | TorchXRayVision DenseNet-121 `densenet121-res224-all` | OK | 18 pathology outputs, as in the paper. Weights SHA-256 `56524913dd16a906422e8d8b66a7a5c46be1d82eb7ac012d8103776f1aa68899`. |
 | ChestXRaySegmentationTool | PSPNet trained on ChestX-Det (TorchXRayVision) | OK | Weights SHA-256 `019b167eac6b729fc1bb92bbbc185fc1730aaa65819f4e3fe718186cadc044fc`. First run took 67 s on a shared GPU; to be re-timed. |
-| ChestXRayReportGeneratorTool | SwinV2/BERT CheXpert-Plus findings + impression | pending | |
-| XRayVQATool | CheXagent-2-3b | pending | |
-| XRayPhraseGroundingTool | MAIRA-2 (8-bit) | pending | |
-| LlavaMedTool | LLaVA-Med v1.5 Mistral-7B (8-bit) | pending | |
+| ChestXRayReportGeneratorTool | SwinV2/BERT CheXpert-Plus findings + impression | OK | Report mentions diffuse bilateral pulmonary nodules, consistent with the case. |
+| XRayVQATool | CheXagent-2-3b | OK after P4 | Before P4 the model was blind to images (see P4). About 12 GiB peak. Load takes about 3 min (remote code + bf16 cast). |
+| XRayPhraseGroundingTool | MAIRA-2 (8-bit) | OK | Returns a bounding box. About 7.7 GiB peak. |
+| LlavaMedTool | LLaVA-Med v1.5 Mistral-7B (8-bit) | OK | Runs, but answered "no nodules" for a nodule case. That's the model's quality (paper: 28.7% on ChestAgentBench), not a setup failure. About 8.2 GiB peak. |
 
-Hugging Face revisions actually downloaded: `repro/evidence/model_revisions.json`.
+All six tools together peak at about 29 GiB of GPU memory, measured one tool at a time.
+
+### Model revisions
+
+Downloaded by `repro/download_models.py`; record in `repro/evidence/model_revisions.json`.
+
+| Repository | Revision | Matches earlier provenance record? |
+|---|---|---|
+| IAMJB/chexpert-mimic-cxr-findings-baseline | `5bed2b55` | yes |
+| IAMJB/chexpert-mimic-cxr-impression-baseline | `dd9e8a79` | yes |
+| StanfordAIMI/CheXagent-2-3b | `8f19b53a` | yes |
+| StanfordAIMI/XraySigLIP__vit-l-16-siglip-384__webli | `f0edbf5d` | no (earlier pin `e80904a6`). The only commits since are two README edits, `config.json` and `preprocessor_config.json` are identical, and the CheXagent checkpoint supplies its own 408 vision tensors. No effect. |
+| openai/clip-vit-large-patch14-336 | `ce19dc91` | yes |
+| microsoft/llava-med-v1.5-mistral-7b | `91bb16c1` | yes |
+| microsoft/maira-2 | `795a2b1c` | yes |
 
 ## Open questions
+
+- **Were the paper's CheXagent numbers affected by the P4 bug?** The transformers pin
+  (`88d9609`) has been in `pyproject.toml` since the initial public commit (2025-02-06), and at
+  that pin CheXagent never encodes its images. Whether the paper's runs used this environment
+  is unknown, so this is a question for the authors, not a claim. It matters for the CheXagent
+  baseline (39.5%) and for CheXagent's contribution inside MedRAX. Answers in ChestAgentBench are
+  skewed (B 43%, C 30%), so a model that never sees the image can still score well above the
+  16.7% chance level.
 
 - **Controller LLM.** The paper used GPT-4o (early 2025). The authors' README warns that the
   model behind `gpt-4o` has changed since, so the reproduction compares MedRAX with a GPT-4o-only

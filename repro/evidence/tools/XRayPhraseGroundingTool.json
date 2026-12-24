@@ -1,0 +1,68 @@
+{
+  "tool": "XRayPhraseGroundingTool",
+  "started_utc": "2026-12-24T15:01:50.553459+00:00",
+  "image": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg",
+  "input": {
+    "image_path": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg",
+    "phrase": "pulmonary nodules"
+  },
+  "model_dir": "/home/harsh_intern/models/medrax",
+  "environment": {
+    "python": "3.11.18",
+    "machine": "aarch64",
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "transformers": "4.40.0",
+    "gpu": "NVIDIA GB10",
+    "git_commit": "c55985aa7e697ae5581257176522af341e2e51dc",
+    "git_dirty": true,
+    "bitsandbytes": "0.51.0",
+    "torchxrayvision": "1.5.7",
+    "accelerate": "1.16.0"
+  },
+  "load_seconds": 29.67,
+  "run_seconds": 31.7,
+  "output": [
+    {
+      "predictions": [
+        {
+          "phrase": "Pulmonary nodules are again seen and are essentially unchanged.",
+          "bounding_boxes": {
+            "model_coordinates": [
+              [
+                0.005,
+                0.025,
+                0.995,
+                0.835
+              ]
+            ],
+            "image_coordinates": [
+              [
+                0.004166666666666667,
+                0.025,
+                0.99375,
+                0.8333333333333334
+              ]
+            ]
+          }
+        }
+      ],
+      "visualization_path": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX-Reproduction/temp/grounding_8da28efb.png"
+    },
+    {
+      "image_path": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg",
+      "original_size": [
+        480,
+        480
+      ],
+      "model_input_size": [
+        518,
+        518
+      ],
+      "device": "cuda",
+      "analysis_status": "completed"
+    }
+  ],
+  "status": "ok",
+  "peak_gpu_mem_gib": 7.68
+}

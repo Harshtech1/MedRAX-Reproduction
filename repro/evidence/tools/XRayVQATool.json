@@ -1,0 +1,42 @@
+{
+  "tool": "XRayVQATool",
+  "started_utc": "2026-12-24T15:21:53.858544+00:00",
+  "image": "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg",
+  "input": {
+    "image_paths": [
+      "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg"
+    ],
+    "prompt": "Is there evidence of pleural effusion or pulmonary nodules?"
+  },
+  "model_dir": "/home/harsh_intern/models/medrax",
+  "environment": {
+    "python": "3.11.18",
+    "machine": "aarch64",
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "transformers": "4.46.0.dev0",
+    "gpu": "NVIDIA GB10",
+    "git_commit": "c55985aa7e697ae5581257176522af341e2e51dc",
+    "git_dirty": true,
+    "bitsandbytes": "0.51.0",
+    "torchxrayvision": "1.5.7",
+    "accelerate": "1.16.0"
+  },
+  "load_seconds": 172.4,
+  "run_seconds": 4.83,
+  "output": [
+    {
+      "response": "No"
+    },
+    {
+      "image_paths": [
+        "/home/harsh_intern/Desktop/Harsh Vardhan/MedRAX_Official/chest-agent-bench/figures/11583/figure_1.jpg"
+      ],
+      "prompt": "Is there evidence of pleural effusion or pulmonary nodules?",
+      "max_new_tokens": 512,
+      "analysis_status": "completed"
+    }
+  ],
+  "status": "ok",
+  "peak_gpu_mem_gib": 12.09
+}

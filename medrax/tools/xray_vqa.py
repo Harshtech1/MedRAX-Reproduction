@@ -10,6 +10,31 @@ from langchain_core.callbacks import (
     CallbackManagerForToolRun,
 )
 from langchain_core.tools import BaseTool
+from transformers.cache_utils import Cache
+
+
+def _enable_chexagent_image_prefill(model: torch.nn.Module) -> None:
+    """Make CheXagent encode its images during generation.
+
+    CheXagent's remote code encodes the images only when ``past_key_values is None``.
+    Recent ``generate()`` passes an empty ``DynamicCache`` on the first step instead, so the
+    image branch never runs and the model answers from text alone (verified: zero calls to
+    ``visual.encode`` per query). Passing ``None`` when the cache is still empty restores the
+    behaviour the remote code expects; later decoding steps, whose cache is non-empty, are
+    unchanged, and ``generate()`` continues from the cache the first step returns.
+    """
+    inner = model.model
+    if getattr(inner, "_medrax_image_prefill", False):
+        return
+    original_forward = inner.forward
+
+    def forward(*args, past_key_values=None, **kwargs):
+        if isinstance(past_key_values, Cache) and past_key_values.get_seq_length() == 0:
+            past_key_values = None
+        return original_forward(*args, past_key_values=past_key_values, **kwargs)
+
+    inner.forward = forward
+    inner._medrax_image_prefill = True
 
 
 class XRayVQAToolInput(BaseModel):
@@ -86,6 +111,7 @@ class XRayVQATool(BaseTool):
         )
         self.model = self.model.to(dtype=self.dtype)
         self.model.eval()
+        _enable_chexagent_image_prefill(self.model)
 
         transformers.__version__ = original_transformers_version
 

@@ -57,7 +57,7 @@ dependencies = [
     "pylibjpeg>=1.0.0",
     "jupyter>=1.0.0",
     "albumentations>=1.0.0",
-    "pyarrow>=10.0.0",
+    "pyarrow==18.1.0",  # pyarrow>=19 needs NumPy 2, but upstream requires numpy<2 (CheXagent imports pyarrow)
 ]
 
 [project.optional-dependencies]

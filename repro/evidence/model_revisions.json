@@ -1,0 +1,44 @@
+{
+  "IAMJB/chexpert-mimic-cxr-findings-baseline": {
+    "revision": "5bed2b551d7cadfe08f0757d29cc054dc1adb60d",
+    "local_path": "/home/harsh_intern/models/medrax/models--IAMJB--chexpert-mimic-cxr-findings-baseline/snapshots/5bed2b551d7cadfe08f0757d29cc054dc1adb60d",
+    "size_gib": 0.23,
+    "downloaded_utc": "2026-12-24T14:47:10.655090+00:00"
+  },
+  "IAMJB/chexpert-mimic-cxr-impression-baseline": {
+    "revision": "dd9e8a79659426980e8197657c81d2b9d443ddd0",
+    "local_path": "/home/harsh_intern/models/medrax/models--IAMJB--chexpert-mimic-cxr-impression-baseline/snapshots/dd9e8a79659426980e8197657c81d2b9d443ddd0",
+    "size_gib": 0.25,
+    "downloaded_utc": "2026-12-24T14:47:20.329664+00:00"
+  },
+  "StanfordAIMI/CheXagent-2-3b": {
+    "revision": "8f19b53a2eceda4c33b0acec6c81fbc293ad80d0",
+    "local_path": "/home/harsh_intern/models/medrax/models--StanfordAIMI--CheXagent-2-3b/snapshots/8f19b53a2eceda4c33b0acec6c81fbc293ad80d0",
+    "size_gib": 11.7,
+    "downloaded_utc": "2026-12-24T14:50:20.223222+00:00"
+  },
+  "StanfordAIMI/XraySigLIP__vit-l-16-siglip-384__webli": {
+    "revision": "f0edbf5d90dba44edb7f4f96d8663537cb0749bf",
+    "local_path": "/home/harsh_intern/models/medrax/models--StanfordAIMI--XraySigLIP__vit-l-16-siglip-384__webli/snapshots/f0edbf5d90dba44edb7f4f96d8663537cb0749bf",
+    "size_gib": 2.43,
+    "downloaded_utc": "2026-12-24T14:51:08.042413+00:00"
+  },
+  "openai/clip-vit-large-patch14-336": {
+    "revision": "ce19dc912ca5cd21c8a653c79e251e808ccabcd1",
+    "local_path": "/home/harsh_intern/models/medrax/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1",
+    "size_gib": 1.6,
+    "downloaded_utc": "2026-12-24T14:52:30.186053+00:00"
+  },
+  "microsoft/llava-med-v1.5-mistral-7b": {
+    "revision": "91bb16c122001ddc9cf1fd36ce1dae09448943a2",
+    "local_path": "/home/harsh_intern/models/medrax/models--microsoft--llava-med-v1.5-mistral-7b/snapshots/91bb16c122001ddc9cf1fd36ce1dae09448943a2",
+    "size_gib": 14.09,
+    "downloaded_utc": "2026-12-24T14:56:22.776158+00:00"
+  },
+  "microsoft/maira-2": {
+    "revision": "795a2b1cd4a310624b4e3d14b5a23e41fd273deb",
+    "local_path": "/home/harsh_intern/models/medrax/models--microsoft--maira-2/snapshots/795a2b1cd4a310624b4e3d14b5a23e41fd273deb",
+    "size_gib": 25.63,
+    "downloaded_utc": "2026-12-24T15:00:01.566161+00:00"
+  }
+}

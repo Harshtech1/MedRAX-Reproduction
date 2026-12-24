@@ -46,6 +46,11 @@ def main() -> None:
         print(f"==> {repo} @ {sha}", flush=True)
         path = snapshot_download(repo, revision=sha, cache_dir=str(args.model_dir),
                                  ignore_patterns=IGNORE)
+        # Downloading by SHA does not write refs/main, so offline loads of "main" (what the
+        # tools request) would fail. Point main at the exact revision recorded here.
+        refs = args.model_dir / f"models--{repo.replace('/', '--')}" / "refs"
+        refs.mkdir(parents=True, exist_ok=True)
+        (refs / "main").write_text(sha)
         size = sum(f.stat().st_size for f in Path(path).rglob("*") if f.is_file())
         record[repo] = {
             "revision": sha,
