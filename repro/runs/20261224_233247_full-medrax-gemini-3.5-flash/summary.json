@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.7511004401760705,
+  "correct": 1877,
+  "total": 2499,
+  "agent_errors": 24,
+  "no_answer": 24,
+  "per_category": {
+    "characterization": {
+      "correct": 775,
+      "total": 981,
+      "accuracy": 0.7900101936799184
+    },
+    "classification": {
+      "correct": 1157,
+      "total": 1517,
+      "accuracy": 0.7626895187870798
+    },
+    "comparison": {
+      "correct": 729,
+      "total": 1025,
+      "accuracy": 0.7112195121951219
+    },
+    "detection": {
+      "correct": 747,
+      "total": 972,
+      "accuracy": 0.7685185185185185
+    },
+    "diagnosis": {
+      "correct": 784,
+      "total": 1024,
+      "accuracy": 0.765625
+    },
+    "localization": {
+      "correct": 720,
+      "total": 982,
+      "accuracy": 0.7331975560081466
+    },
+    "reasoning": {
+      "correct": 1877,
+      "total": 2499,
+      "accuracy": 0.7511004401760705
+    },
+    "relationship": {
+      "correct": 719,
+      "total": 996,
+      "accuracy": 0.7218875502008032
+    }
+  },
+  "run_label": "full-medrax-gemini-3.5-flash",
+  "agent_model": "gemini-3.5-flash"
+}

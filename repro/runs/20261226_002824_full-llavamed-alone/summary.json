@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.10684273709483794,
+  "correct": 267,
+  "total": 2499,
+  "agent_errors": 0,
+  "no_answer": 204,
+  "per_category": {
+    "characterization": {
+      "correct": 104,
+      "total": 981,
+      "accuracy": 0.10601427115188583
+    },
+    "classification": {
+      "correct": 170,
+      "total": 1517,
+      "accuracy": 0.11206328279499012
+    },
+    "comparison": {
+      "correct": 115,
+      "total": 1025,
+      "accuracy": 0.11219512195121951
+    },
+    "detection": {
+      "correct": 100,
+      "total": 972,
+      "accuracy": 0.102880658436214
+    },
+    "diagnosis": {
+      "correct": 122,
+      "total": 1024,
+      "accuracy": 0.119140625
+    },
+    "localization": {
+      "correct": 97,
+      "total": 982,
+      "accuracy": 0.09877800407331976
+    },
+    "reasoning": {
+      "correct": 267,
+      "total": 2499,
+      "accuracy": 0.10684273709483794
+    },
+    "relationship": {
+      "correct": 93,
+      "total": 996,
+      "accuracy": 0.09337349397590361
+    }
+  },
+  "run_label": "full-llavamed-alone",
+  "agent_model": "microsoft/llava-med-v1.5-mistral-7b"
+}

@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.3629451780712285,
+  "correct": 907,
+  "total": 2499,
+  "agent_errors": 0,
+  "no_answer": 63,
+  "per_category": {
+    "characterization": {
+      "correct": 359,
+      "total": 981,
+      "accuracy": 0.3659531090723751
+    },
+    "classification": {
+      "correct": 494,
+      "total": 1517,
+      "accuracy": 0.3256427158866183
+    },
+    "comparison": {
+      "correct": 388,
+      "total": 1025,
+      "accuracy": 0.37853658536585366
+    },
+    "detection": {
+      "correct": 358,
+      "total": 972,
+      "accuracy": 0.3683127572016461
+    },
+    "diagnosis": {
+      "correct": 334,
+      "total": 1024,
+      "accuracy": 0.326171875
+    },
+    "localization": {
+      "correct": 413,
+      "total": 982,
+      "accuracy": 0.42057026476578413
+    },
+    "reasoning": {
+      "correct": 907,
+      "total": 2499,
+      "accuracy": 0.3629451780712285
+    },
+    "relationship": {
+      "correct": 375,
+      "total": 996,
+      "accuracy": 0.37650602409638556
+    }
+  },
+  "run_label": "full-chexagent-alone",
+  "agent_model": "StanfordAIMI/CheXagent-2-3b"
+}

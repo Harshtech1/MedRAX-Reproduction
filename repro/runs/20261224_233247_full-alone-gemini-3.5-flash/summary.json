@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.7511004401760705,
+  "correct": 1877,
+  "total": 2499,
+  "agent_errors": 0,
+  "no_answer": 0,
+  "per_category": {
+    "characterization": {
+      "correct": 749,
+      "total": 981,
+      "accuracy": 0.763506625891947
+    },
+    "classification": {
+      "correct": 1152,
+      "total": 1517,
+      "accuracy": 0.7593935398813447
+    },
+    "comparison": {
+      "correct": 760,
+      "total": 1025,
+      "accuracy": 0.7414634146341463
+    },
+    "detection": {
+      "correct": 724,
+      "total": 972,
+      "accuracy": 0.7448559670781894
+    },
+    "diagnosis": {
+      "correct": 784,
+      "total": 1024,
+      "accuracy": 0.765625
+    },
+    "localization": {
+      "correct": 725,
+      "total": 982,
+      "accuracy": 0.7382892057026477
+    },
+    "reasoning": {
+      "correct": 1877,
+      "total": 2499,
+      "accuracy": 0.7511004401760705
+    },
+    "relationship": {
+      "correct": 737,
+      "total": 996,
+      "accuracy": 0.7399598393574297
+    }
+  },
+  "run_label": "full-alone-gemini-3.5-flash",
+  "agent_model": "gemini-3.5-flash"
+}

@@ -199,3 +199,21 @@ Full report: `repro/PILOT_REPORT.md`.
   behind the runner's lock, so only LLM calls overlap. The pilot used 2 workers.
 - **Logging addition:** `generator.py` now records per-question LLM calls and token counts
   (`usage` in `agent_runs.jsonl`). Logging only, guarded so it can't produce an error.
+
+## Full runs, 24–26 December 2026 (2,499 questions; one has no image)
+
+Results and discussion: `REPORT.md`. Operational record:
+
+- **MedRAX + gemini-3.5-flash:** 1,877/2,499. Started 24 Dec 23:32 with 4 workers. Killed at 02:50 on
+  25 Dec by a system out-of-memory event while another training job shared the GPU; resumed 13:42.
+  Stopped 26 Dec 00:12 on Vertex 429 errors; the last 107 questions ran with 2 workers (so the run's
+  `config.json` shows 2). Only records that failed on API errors (429/504) were removed and asked
+  again. The 24 `GraphRecursionError` records are kept and graded wrong.
+- **Gemini alone:** 1,877/2,499, one uninterrupted run.
+- **CheXagent with P4:** 907/2,499. **Without P4** (`repro/chexagent_without_p4.py`): 787/2,499.
+- **LLaVA-Med as released:** 267/2,499; 3.1% of questions have a clear letter
+  (`repro/grade_letters.py`). The authors' `system_prompt` is never sent, and their fallback parser
+  reads the article "a" as option A.
+- **LLaVA-Med with that instruction sent** (`repro/llavamed_with_instruction.py`): deviation from the
+  authors' script, run separately.
+- `repro/overnight_pipeline.py` is the unattended queue used for these runs.
