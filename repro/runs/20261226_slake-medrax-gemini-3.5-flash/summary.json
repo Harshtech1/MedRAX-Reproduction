@@ -1,0 +1,11 @@
+{
+  "label": "slake-medrax-gemini-3.5-flash",
+  "n": 114,
+  "accuracy": 0.9298245614035088,
+  "recall": 0.9298245614035088,
+  "errors": 1,
+  "paper_medrax": {
+    "accuracy": 0.9035,
+    "recall": 0.9123
+  }
+}

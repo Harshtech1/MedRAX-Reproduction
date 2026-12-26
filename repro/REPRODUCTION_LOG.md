@@ -221,3 +221,5 @@ Results and discussion: `REPORT.md`. Operational record:
 - **LLaVA-Med with that instruction sent** (`repro/llavamed_with_instruction.py`): deviation from the
   authors' script, run separately. 533/2,499; 45.5% clear letters; 403/2,499 counting only clear letters.
 - `repro/overnight_pipeline.py` is the unattended queue used for these runs.
+- **SLAKE** (`repro/run_slake.sh`, 26 Dec 21:50 to 22:06): MedRAX 106/114, one `GraphRecursionError` kept as wrong;
+  Gemini alone 97/114. No API failures, one pass each.

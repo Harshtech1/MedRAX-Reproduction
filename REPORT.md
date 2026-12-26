@@ -3,18 +3,18 @@
 **Paper:** *MedRAX: Medical Reasoning Agent for Chest X-ray*, Fallahpour et al., ICML 2025 ([arXiv 2502.02673](https://arxiv.org/abs/2502.02673))
 **Prepared by:** Harsh Vardhan
 **Date:** 26 December 2026
-**Status:** Table 1 complete; Table 4 (SLAKE) running
+**Status:** complete for the agreed scope (Tables 1 and 4)
 
 ## 1. Summary
 
-We rebuilt MedRAX from the authors' code and evaluated it on ChestAgentBench, the paper's main benchmark. The controller model is Gemini 3.5 Flash, used in place of the paper's GPT-4o.
+We rebuilt MedRAX from the authors' code and evaluated it on ChestAgentBench (Table 1, the paper's main benchmark) and SLAKE (Table 4). As agreed, the controller model is Gemini 3.5 Flash in place of the paper's GPT-4o, and Tables 2 and 3 are outside the scope.
 
-- **The system is reproduced.** The agent and all six medical tools run, and the full benchmark was completed.
-- **The paper's main claim is not reproduced with this controller.** The paper reports that MedRAX beats its own controller model used alone by 6.7 points (63.1% vs 56.4%). We find no difference: both answer **1,877 of 2,499** questions correctly (75.1%). The 95% confidence interval for the difference is −1.2 to +1.2 points, which excludes a gain of 6.7.
-- **This does not show that the paper is wrong.** The controller is a different and stronger model. A GPT-4o run is needed to test the original claim directly.
+- **The system is reproduced.** The agent and all six medical tools run, and both benchmarks were completed.
+- **On ChestAgentBench, the tools gave no gain with this controller.** The paper reports that MedRAX beats its own controller model used alone by 6.7 points (63.1% vs 56.4%). We find no difference: both answer **1,877 of 2,499** questions correctly (75.1%). The 95% confidence interval for the difference is −1.2 to +1.2 points, which excludes a gain of 6.7.
+- **This does not show that the paper is wrong.** The controller is a different and stronger model. Only a GPT-4o run could test the original claim directly.
+- **On SLAKE, MedRAX did better than its controller alone:** 93.0% against 85.1% on 114 questions. The paper reports 90.4% for MedRAX. The test is small, so the size of the gain is uncertain (Section 4.5).
 - **We found two problems in the released code** that affect the CheXagent and LLaVA-Med baselines (Section 5).
 - **The Llama-3.2-90B baseline matches the paper closely:** 57.6% against 57.9%.
-- **Tables 2 and 3 have not been run** because they need restricted data. Table 4 is running.
 
 ## 2. What was reproduced
 
@@ -25,9 +25,9 @@ We rebuilt MedRAX from the authors' code and evaluated it on ChestAgentBench, th
 | Table 1: CheXagent | Complete | With a fix for a code problem (Section 5.1) |
 | Table 1: LLaVA-Med | Complete | As released and with a correction (Section 5.2) |
 | Table 1: Llama-3.2-90B | Complete | Compressed (4-bit) copy, run locally |
-| Table 2: CheXbench | Not run | Access request and CITI certificate needed |
-| Table 3: MIMIC-CXR reports | Not run | PhysioNet access needed |
-| Table 4: SLAKE | Running | 114 questions |
+| Table 2: CheXbench | Outside agreed scope | Restricted data |
+| Table 3: MIMIC-CXR reports | Outside agreed scope | Restricted data |
+| Table 4: SLAKE | Complete | MedRAX, plus Gemini alone as an extra comparison |
 
 ## 3. Setup
 
@@ -37,12 +37,15 @@ We rebuilt MedRAX from the authors' code and evaluated it on ChestAgentBench, th
 | Sampling | temperature 0.2, top-p 0.95 (authors' code) | Same |
 | Tools | Six | Same six: classifier, segmentation, report generator, CheXagent, MAIRA-2, LLaVA-Med |
 | Step limit | 30 (authors' code) | Same; questions that reach it count as wrong |
-| Benchmark | ChestAgentBench, 2,500 questions | 2,499 questions from 609 cases; one question has no image and is skipped |
+| Table 1 benchmark | ChestAgentBench, 2,500 questions | 2,499 questions from 609 cases; one question has no image and is skipped |
+| Table 4 benchmark | SLAKE, 114 closed English chest X-ray questions | Same filter, same 114 questions on 30 images |
 | Hardware | NVIDIA RTX 6000 | NVIDIA DGX Spark (GB10, ARM64) |
 
-Every question has six options, so random guessing scores 16.7%. The correct answers are unevenly distributed: always answering "B" would score **43.2%**.
+Every ChestAgentBench question has six options, so random guessing scores 16.7%. The correct answers are unevenly distributed: always answering "B" would score **43.2%**.
 
-## 4. Main results (Table 1)
+## 4. Main results
+
+Sections 4.1 to 4.4 cover ChestAgentBench (Table 1). Section 4.5 covers SLAKE (Table 4).
 
 ### 4.1 Overall accuracy
 
@@ -100,6 +103,24 @@ MedRAX made 10,614 tool calls, about 4.2 per question.
 
 **About 84% of the calls went to CheXagent and LLaVA-Med**, both of which score far below Gemini when used alone. This may explain why the tools gave no overall gain, but we have not tested that.
 
+### 4.5 SLAKE (Table 4)
+
+| System | Accuracy | Recall |
+|---|---|---|
+| **MedRAX** (Gemini 3.5 Flash) | **93.0%** (106 of 114) | 93.0% |
+| Gemini 3.5 Flash alone | 85.1% (97 of 114) | 85.1% |
+| MedRAX in the paper (GPT-4o) | 90.4% | 91.2% |
+
+MedRAX was right and Gemini alone wrong on 12 questions; the reverse happened on 3. The difference is **+7.9 points** (95% CI +0.9 to +15.5, bootstrap over images). One MedRAX question reached the 30-step limit and counts as wrong.
+
+Three points limit what this shows:
+
+- **The test is small.** The interval nearly reaches zero, so the gain should be confirmed on more data.
+- **The two prompts differ.** Gemini alone was asked for a short answer straight away, while MedRAX works through several steps. Part of the gain may come from this and not from the tools.
+- **The paper has no GPT-4o-alone score on SLAKE.** Gemini alone is our own addition, so there is no published gain to compare with.
+
+SLAKE asks short, simple questions (mostly yes or no), while ChestAgentBench asks complex ones about whole cases. The tools may help more on simple questions, but we have not tested this explanation.
+
 ## 5. Problems found in the released code
 
 ### 5.1 CheXagent does not see the images
@@ -128,22 +149,20 @@ Adding the unused instruction raises the share with a clear letter to **45%**. A
 4. **Possible prior exposure.** The benchmark is built from public Eurorad cases, so a recent model may have seen some of them in training. We did not test for this.
 5. **Interrupted run.** The MedRAX run stopped several times because of a memory crash and API limits. Questions that failed on API errors were asked again; valid answers were never repeated.
 6. **Weak baselines.** CheXagent and LLaVA-Med score below the 43.2% obtained by always answering "B".
+7. **Compressed Llama copy.** The paper used the full model through an online service; we used a 4-bit copy.
 
 ## 7. Cost
 
-At list price, the recorded usage of the two full Gemini runs is about **$242**: $204 for MedRAX and $38 for Gemini alone. MedRAX costs about five times as much and takes far longer per question (median 47 s against 4 s) for the same accuracy.
+At list price, the recorded usage of the two full Gemini runs on ChestAgentBench is about **$242**: $204 for MedRAX and $38 for Gemini alone. MedRAX costs about five times as much and takes far longer per question (median 47 s against 4 s) for the same accuracy. The MedRAX run on SLAKE cost about $4.
 
-## 8. Recommended next steps
+## 8. Suggestions for the novelty work
 
-| Step | Needed from the lab |
-|---|---|
-| **1. GPT-4o run of MedRAX and GPT-4o alone.** The most direct test of the paper's claim. The current GPT-4o may differ from the version in the paper. | OpenAI API budget |
-| **2. SLAKE (Table 4).** Ready to start. | About $11 of Gemini budget |
-| **3. CheXbench (Table 2).** | Dataset access |
-| **4. MIMIC-CXR (Table 3).** | PhysioNet access |
-| **5. Ask the authors** about the two code problems in Section 5. | Your approval to contact them |
+1. **Compare any new method with both MedRAX and the controller alone.** On ChestAgentBench, MedRAX by itself is not a stronger baseline here.
+2. **Study when tools help.** They helped on SLAKE but not on ChestAgentBench. An agent that decides when to trust a tool is one possible direction.
+3. **Look at the choice of tools.** On ChestAgentBench, about 84% of calls went to the two tools that score far below Gemini on their own.
+4. **Ask the authors** about the two code problems in Section 5, if you agree.
 
-For the novelty work, we suggest comparing any new method against **both** MedRAX and the controller alone, because MedRAX by itself is not a stronger baseline here.
+A GPT-4o run and Tables 2 and 3 remain possible later if the new paper needs them.
 
 ## 9. Where to find the evidence
 
@@ -158,3 +177,5 @@ For the novelty work, we suggest comparing any new method against **both** MedRA
 | CheXagent, as released | [repro/runs/20261226_full-chexagent-without-p4](repro/runs/20261226_full-chexagent-without-p4) |
 | LLaVA-Med, as released | [repro/runs/20261226_002824_full-llavamed-alone](repro/runs/20261226_002824_full-llavamed-alone) |
 | LLaVA-Med, instruction added | [repro/runs/20261226_full-llavamed-with-instruction](repro/runs/20261226_full-llavamed-with-instruction) |
+| SLAKE, MedRAX | [repro/runs/20261226_slake-medrax-gemini-3.5-flash](repro/runs/20261226_slake-medrax-gemini-3.5-flash) |
+| SLAKE, Gemini alone | [repro/runs/20261226_slake-alone-gemini-3.5-flash](repro/runs/20261226_slake-alone-gemini-3.5-flash) |
