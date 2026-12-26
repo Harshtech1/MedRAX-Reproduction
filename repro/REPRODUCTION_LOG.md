@@ -174,6 +174,7 @@ Provenance: `repro/evidence/datasets_slake_chexbench.json`.
   model through OpenRouter; the system text is placed in the user message (the chat template rejects
   a system message with images); up to 3 attempts; seeded per question. Authors' order (text, then
   images): 1,439/2,499, no errors, every answer a clear letter.
+  Images first (`--images-first`): 1,493/2,499, no errors.
 
 Smoke tests (3 pilot questions): both run and parse, with CheXagent 0/3 and LLaVA-Med 2/3.
 

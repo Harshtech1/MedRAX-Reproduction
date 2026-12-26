@@ -2,7 +2,7 @@
 
 **Paper:** *MedRAX: Medical Reasoning Agent for Chest X-ray*, Fallahpour et al., ICML 2025 ([arXiv 2502.02673](https://arxiv.org/abs/2502.02673))
 **Prepared by:** Harsh Vardhan
-**Date:** 26 December 2026
+**Date:** 27 December 2026
 **Status:** complete for the agreed scope (Tables 1 and 4)
 
 ## 1. Summary
@@ -57,6 +57,8 @@ Sections 4.1 to 4.4 cover ChestAgentBench (Table 1). Section 4.5 covers SLAKE (T
 | CheXagent | 36.3% | 39.5% |
 | LLaVA-Med, authors' script as released | 10.7%, not meaningful (Section 5.2) | 28.7% |
 | LLaVA-Med, instruction added | 21.3% | 28.7% |
+
+The Llama score uses the authors' order: question first, then images. As an extra check, we put the images first, and the score rose to 59.7% (+2.2 points, 95% CI +0.8 to +3.6). The order has a small effect and does not change the ranking.
 
 ### 4.2 MedRAX against its controller alone
 
@@ -173,6 +175,7 @@ A GPT-4o run and Tables 2 and 3 remain possible later if the new paper needs the
 | MedRAX answers and full agent traces | [repro/runs/20261224_233247_full-medrax-gemini-3.5-flash](repro/runs/20261224_233247_full-medrax-gemini-3.5-flash) |
 | Gemini alone | [repro/runs/20261224_233247_full-alone-gemini-3.5-flash](repro/runs/20261224_233247_full-alone-gemini-3.5-flash) |
 | Llama-3.2-90B | [repro/runs/20261226_full-llama-3.2-90b-4bit-text-first](repro/runs/20261226_full-llama-3.2-90b-4bit-text-first) |
+| Llama-3.2-90B, images first | [repro/runs/20261226_full-llama-3.2-90b-4bit-images-first](repro/runs/20261226_full-llama-3.2-90b-4bit-images-first) |
 | CheXagent, with fix | [repro/runs/20261226_002824_full-chexagent-alone](repro/runs/20261226_002824_full-chexagent-alone) |
 | CheXagent, as released | [repro/runs/20261226_full-chexagent-without-p4](repro/runs/20261226_full-chexagent-without-p4) |
 | LLaVA-Med, as released | [repro/runs/20261226_002824_full-llavamed-alone](repro/runs/20261226_002824_full-llavamed-alone) |

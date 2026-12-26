@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.5974389755902361,
+  "correct": 1493,
+  "total": 2499,
+  "agent_errors": 0,
+  "no_answer": 0,
+  "per_category": {
+    "characterization": {
+      "correct": 573,
+      "total": 981,
+      "accuracy": 0.5840978593272171
+    },
+    "classification": {
+      "correct": 889,
+      "total": 1517,
+      "accuracy": 0.5860250494396836
+    },
+    "comparison": {
+      "correct": 626,
+      "total": 1025,
+      "accuracy": 0.6107317073170732
+    },
+    "detection": {
+      "correct": 579,
+      "total": 972,
+      "accuracy": 0.595679012345679
+    },
+    "diagnosis": {
+      "correct": 595,
+      "total": 1024,
+      "accuracy": 0.5810546875
+    },
+    "localization": {
+      "correct": 604,
+      "total": 982,
+      "accuracy": 0.615071283095723
+    },
+    "reasoning": {
+      "correct": 1493,
+      "total": 2499,
+      "accuracy": 0.5974389755902361
+    },
+    "relationship": {
+      "correct": 613,
+      "total": 996,
+      "accuracy": 0.6154618473895582
+    }
+  },
+  "run_label": "full-llama-images-first",
+  "agent_model": "unsloth/Llama-3.2-90B-Vision-Instruct-bnb-4bit"
+}
