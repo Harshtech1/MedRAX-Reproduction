@@ -3,7 +3,7 @@
 **Paper:** *MedRAX: Medical Reasoning Agent for Chest X-ray*, Fallahpour et al., ICML 2025 ([arXiv 2502.02673](https://arxiv.org/abs/2502.02673))
 **Prepared by:** Harsh Vardhan
 **Date:** 26 December 2026
-**Status:** main experiment complete; one baseline (Llama-3.2-90B) still to run
+**Status:** Table 1 complete; Table 4 (SLAKE) running
 
 ## 1. Summary
 
@@ -13,7 +13,8 @@ We rebuilt MedRAX from the authors' code and evaluated it on ChestAgentBench, th
 - **The paper's main claim is not reproduced with this controller.** The paper reports that MedRAX beats its own controller model used alone by 6.7 points (63.1% vs 56.4%). We find no difference: both answer **1,877 of 2,499** questions correctly (75.1%). The 95% confidence interval for the difference is −1.2 to +1.2 points, which excludes a gain of 6.7.
 - **This does not show that the paper is wrong.** The controller is a different and stronger model. A GPT-4o run is needed to test the original claim directly.
 - **We found two problems in the released code** that affect the CheXagent and LLaVA-Med baselines (Section 5).
-- **Tables 2, 3 and 4 have not been run.** Tables 2 and 3 need restricted data, and Table 4 needs API budget.
+- **The Llama-3.2-90B baseline matches the paper closely:** 57.6% against 57.9%.
+- **Tables 2 and 3 have not been run** because they need restricted data. Table 4 is running.
 
 ## 2. What was reproduced
 
@@ -23,10 +24,10 @@ We rebuilt MedRAX from the authors' code and evaluated it on ChestAgentBench, th
 | Table 1: MedRAX | Complete | Gemini 3.5 Flash with the paper's six tools |
 | Table 1: CheXagent | Complete | With a fix for a code problem (Section 5.1) |
 | Table 1: LLaVA-Med | Complete | As released and with a correction (Section 5.2) |
-| Table 1: Llama-3.2-90B | In preparation | A compressed (4-bit) copy is downloaded; a 20-question test comes first |
+| Table 1: Llama-3.2-90B | Complete | Compressed (4-bit) copy, run locally |
 | Table 2: CheXbench | Not run | Access request and CITI certificate needed |
 | Table 3: MIMIC-CXR reports | Not run | PhysioNet access needed |
-| Table 4: SLAKE | Ready, not run | 114 questions prepared; API budget needed |
+| Table 4: SLAKE | Running | 114 questions |
 
 ## 3. Setup
 
@@ -49,6 +50,7 @@ Every question has six options, so random guessing scores 16.7%. The correct ans
 |---|---|---|
 | **MedRAX** | **75.1%** (Gemini 3.5 Flash) | 63.1% (GPT-4o) |
 | **Controller alone** | **75.1%** (Gemini 3.5 Flash) | 56.4% (GPT-4o) |
+| Llama-3.2-90B (4-bit copy) | 57.6% | 57.9% |
 | CheXagent | 36.3% | 39.5% |
 | LLaVA-Med, authors' script as released | 10.7%, not meaningful (Section 5.2) | 28.7% |
 | LLaVA-Med, instruction added | 21.3% | 28.7% |
@@ -151,6 +153,7 @@ For the novelty work, we suggest comparing any new method against **both** MedRA
 | Pilot report | [repro/PILOT_REPORT.md](repro/PILOT_REPORT.md) |
 | MedRAX answers and full agent traces | [repro/runs/20261224_233247_full-medrax-gemini-3.5-flash](repro/runs/20261224_233247_full-medrax-gemini-3.5-flash) |
 | Gemini alone | [repro/runs/20261224_233247_full-alone-gemini-3.5-flash](repro/runs/20261224_233247_full-alone-gemini-3.5-flash) |
+| Llama-3.2-90B | [repro/runs/20261226_full-llama-3.2-90b-4bit-text-first](repro/runs/20261226_full-llama-3.2-90b-4bit-text-first) |
 | CheXagent, with fix | [repro/runs/20261226_002824_full-chexagent-alone](repro/runs/20261226_002824_full-chexagent-alone) |
 | CheXagent, as released | [repro/runs/20261226_full-chexagent-without-p4](repro/runs/20261226_full-chexagent-without-p4) |
 | LLaVA-Med, as released | [repro/runs/20261226_002824_full-llavamed-alone](repro/runs/20261226_002824_full-llavamed-alone) |

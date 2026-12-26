@@ -1,0 +1,5 @@
+{
+  "repo": "unsloth/Llama-3.2-90B-Vision-Instruct-bnb-4bit",
+  "revision": "8a264efbfdc2f89cadc4e92f4afbf34881f1796d",
+  "note": "4-bit (nf4) copy of meta-llama/Llama-3.2-90B-Vision-Instruct"
+}

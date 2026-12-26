@@ -1,0 +1,14 @@
+{
+  "args": {
+    "out_dir": "repro/runs/20261226_test20-llama-3.2-90b-4bit-text-first",
+    "label": "test20-llama-text-first",
+    "max_samples": 20,
+    "images_first": false
+  },
+  "model": "unsloth/Llama-3.2-90B-Vision-Instruct-bnb-4bit",
+  "revision": "8a264efbfdc2f89cadc4e92f4afbf34881f1796d",
+  "temperature": 0.2,
+  "top_p": 1.0,
+  "max_new_tokens": 128,
+  "script": "repro/llama_baseline.py"
+}

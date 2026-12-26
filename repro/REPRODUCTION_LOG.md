@@ -169,8 +169,11 @@ Provenance: `repro/evidence/datasets_slake_chexbench.json`.
   the prompt followed by `<image>` (their `system_prompt` is never added to the conversation), the
   first image only, padded to 640×640, sampling with temperature 0.5, top_p 1.0 and
   max_new_tokens 150, up to 3 attempts, and the authors' `validate_answer`. Seeded per question.
-- **Llama-3.2-90B:** not run yet. Meta's repo is gated, so an open 4-bit (nf4) copy,
-  `unsloth/Llama-3.2-90B-Vision-Instruct-bnb-4bit` at `8a264efb`, was downloaded on 26 Dec.
+- **Llama-3.2-90B** (`repro/llama_baseline.py`): Meta's repo is gated, so an open 4-bit (nf4) copy,
+  `unsloth/Llama-3.2-90B-Vision-Instruct-bnb-4bit` at `8a264efb`, is used. Deviations: the authors called the
+  model through OpenRouter; the system text is placed in the user message (the chat template rejects
+  a system message with images); up to 3 attempts; seeded per question. Authors' order (text, then
+  images): 1,439/2,499, no errors, every answer a clear letter.
 
 Smoke tests (3 pilot questions): both run and parse, with CheXagent 0/3 and LLaVA-Med 2/3.
 
