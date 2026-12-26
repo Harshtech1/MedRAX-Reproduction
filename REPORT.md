@@ -158,7 +158,7 @@ At list price, the recorded usage of the two full Gemini runs on ChestAgentBench
 ## 8. Suggestions for the novelty work
 
 1. **Compare any new method with both MedRAX and the controller alone.** On ChestAgentBench, MedRAX by itself is not a stronger baseline here.
-2. **Study when tools help.** They helped on SLAKE but not on ChestAgentBench. An agent that decides when to trust a tool is one possible direction.
+2. **Study when tools help.** MedRAX beat its controller on SLAKE but not on ChestAgentBench. An agent that decides when to trust a tool is one possible direction.
 3. **Look at the choice of tools.** On ChestAgentBench, about 84% of calls went to the two tools that score far below Gemini on their own.
 4. **Ask the authors** about the two code problems in Section 5, if you agree.
 
