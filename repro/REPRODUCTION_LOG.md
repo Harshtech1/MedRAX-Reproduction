@@ -169,7 +169,8 @@ Provenance: `repro/evidence/datasets_slake_chexbench.json`.
   the prompt followed by `<image>` (their `system_prompt` is never added to the conversation), the
   first image only, padded to 640×640, sampling with temperature 0.5, top_p 1.0 and
   max_new_tokens 150, up to 3 attempts, and the authors' `validate_answer`. Seeded per question.
-- **Llama-3.2-90B:** not run; the model is not available on this machine or through the Vertex key.
+- **Llama-3.2-90B:** not run yet. Meta's repo is gated, so an open 4-bit (nf4) copy,
+  `unsloth/Llama-3.2-90B-Vision-Instruct-bnb-4bit` at `8a264efb`, was downloaded on 26 Dec.
 
 Smoke tests (3 pilot questions): both run and parse, with CheXagent 0/3 and LLaVA-Med 2/3.
 
@@ -215,5 +216,5 @@ Results and discussion: `REPORT.md`. Operational record:
   (`repro/grade_letters.py`). The authors' `system_prompt` is never sent, and their fallback parser
   reads the article "a" as option A.
 - **LLaVA-Med with that instruction sent** (`repro/llavamed_with_instruction.py`): deviation from the
-  authors' script, run separately.
+  authors' script, run separately. 533/2,499; 45.5% clear letters; 403/2,499 counting only clear letters.
 - `repro/overnight_pipeline.py` is the unattended queue used for these runs.
