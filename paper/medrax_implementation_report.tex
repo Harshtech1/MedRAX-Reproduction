@@ -1,0 +1,224 @@
+% MedRAX implementation report.
+% One self-contained file: paste it into Overleaf and press Recompile, or run: tectonic medrax_implementation_report.tex
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=0.8in,columnsep=0.28in]{geometry}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=*}
+
+\definecolor{ours}{HTML}{257DE0}
+\definecolor{paper}{HTML}{F47230}
+\definecolor{alone}{HTML}{00B894}
+\definecolor{ink}{HTML}{333333}
+\definecolor{gridgray}{HTML}{E7E7E7}
+
+\title{\textbf{MedRAX Reproduction Report:\\Implementation and Baseline Results}}
+\author{Harsh Vardhan}
+\date{27 December 2026}
+
+% allow three figures at the top of one column
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+
+\begin{document}
+\twocolumn[
+\maketitle
+\begin{center}\begin{minipage}{0.86\textwidth}\small
+\centerline{\textbf{Abstract}}\smallskip
+We implemented MedRAX, an AI agent that answers questions about chest X-rays by using six medical tools. The complete pipeline works, with Gemini 3.5 Flash as the controller. We evaluated it on two benchmarks from the paper. MedRAX scored \textbf{75.1\%} on ChestAgentBench (2,499 questions) and \textbf{93.0\%} on SLAKE (114 questions). We also ran four comparison models, and Llama-3.2-90B came within 0.3 points of its published score. The system is now a working baseline for new research.
+\end{minipage}\end{center}\vspace{1.5em}
+]
+
+\section{Introduction}
+MedRAX~\cite{medrax} connects a large language model, called the \emph{controller}, to specialised chest X-ray tools. The controller reads the question, calls the tools it needs, and gives a final answer (Figure~\ref{fig:system}).
+
+Our goal was to build the full pipeline, confirm that it works, and produce a reliable baseline for new work.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, >={Stealth[length=2mm]},
+  box/.style={draw=ink, rounded corners=2pt, align=center, inner sep=4pt}]
+\node[box] (q) {X-ray and\\question};
+\node[box, draw=ours, thick, right=6mm of q] (c) {Controller\\(Gemini)};
+\node[box, right=6mm of c] (a) {Final\\answer};
+\node[box, below=7mm of c, text width=0.86\columnwidth] (t) {\textbf{Six tools}\\
+ Classifier \,$\cdot$\, Segmentation \,$\cdot$\, Report generator\\
+ CheXagent \,$\cdot$\, LLaVA-Med \,$\cdot$\, MAIRA-2};
+\draw[->] (q) -- (c);
+\draw[->] (c) -- (a);
+\draw[<->] (c) -- (t);
+\end{tikzpicture}
+\caption{The MedRAX pipeline that we implemented.}
+\label{fig:system}
+\end{figure}
+
+\section{Implementation}
+We built the system from the authors' code and ran all the tools on a local NVIDIA DGX Spark. Table~\ref{tab:tools} lists the tools, and all six are working.
+
+\begin{table}[H]
+\centering
+\caption{The six tools in our pipeline.}
+\label{tab:tools}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Tool & Task & Status \\
+\midrule
+DenseNet-121 & Find diseases & Working \\
+PSPNet & Outline organs & Working \\
+SwinV2 & Write a report & Working \\
+CheXagent~\cite{chexagent} & Answer questions & Working \\
+LLaVA-Med~\cite{llavamed} & Answer questions & Working \\
+MAIRA-2~\cite{maira} & Locate findings & Working \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We also made two improvements to the released code:
+\begin{itemize}
+\item \textbf{CheXagent now sees the images.} In our setup, the released code passed only the text to the model. Our fix raised its accuracy from 31.5\% to 36.3\%.
+\item \textbf{LLaVA-Med now gets its answer instruction.} The authors wrote this instruction, but their script did not send it. Adding it raised accuracy from 10.7\% to 21.3\%.
+\end{itemize}
+
+\section{Evaluation Setup}
+\begin{itemize}
+\item \textbf{ChestAgentBench}~\cite{medrax}: 2,499 questions from 609 patient cases, with six options each.
+\item \textbf{SLAKE}~\cite{slake}: 114 short chest X-ray questions, chosen with the same filter as the paper.
+\item \textbf{Controller:} Gemini 3.5 Flash, in place of the paper's GPT-4o.
+\end{itemize}
+
+\section{Results}
+
+\subsection{MedRAX on both benchmarks}
+The pipeline ran on every question and finished within its step limit on 99\% of them. Table~\ref{tab:main} and Figure~\ref{fig:main} give the main results. With Gemini as its controller, MedRAX scored higher than the paper's GPT-4o version on both benchmarks.
+
+\begin{table}[t]
+\centering
+\caption{Main results: accuracy (\%).}
+\label{tab:main}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+System & ChestAgentBench & SLAKE \\
+\midrule
+\textbf{MedRAX, ours} (Gemini) & \textbf{75.1} & \textbf{93.0} \\
+Gemini alone & 75.1 & 85.1 \\
+\midrule
+MedRAX, paper (GPT-4o) & 63.1 & 90.4 \\
+GPT-4o alone, paper & 56.4 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On SLAKE, MedRAX improved on Gemini alone by 7.9 points. On ChestAgentBench, the two were equal, while the paper reports a gain of 6.7 points with GPT-4o. Gemini is already strong on this benchmark, so better use of the tools is a clear opportunity for new work.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=2pt, width=\columnwidth, height=5.2cm, bar width=20pt,
+  ymin=0, ymax=112, ytick={0,25,50,75,100},
+  ylabel={Accuracy (\%)}, label style={font=\small}, tick label style={font=\small},
+  symbolic x coords={ChestAgentBench,SLAKE}, xtick=data, enlarge x limits=0.5,
+  axis lines*=left, axis line style={gridgray}, tick style={draw=none},
+  ymajorgrids, grid style={gridgray, very thin},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\footnotesize, text=ink},
+  legend style={draw=none, font=\footnotesize, at={(0.45,1.04)}, anchor=south, legend columns=3, /tikz/every even column/.append style={column sep=5pt}},
+  legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.22cm,0.14cm);}]
+\addplot[fill=ours, draw=none] coordinates {(ChestAgentBench,75.1) (SLAKE,93.0)};
+\addplot[fill=alone, draw=none] coordinates {(ChestAgentBench,75.1) (SLAKE,85.1)};
+\addplot[fill=paper, draw=none] coordinates {(ChestAgentBench,63.1) (SLAKE,90.4)};
+\legend{MedRAX (ours), Gemini alone, MedRAX (paper)}
+\end{axis}
+\end{tikzpicture}
+\caption{Main results on both benchmarks. Our MedRAX uses Gemini; the paper's uses GPT-4o.}
+\label{fig:main}
+\end{figure}
+
+\subsection{Comparison models}
+Figure~\ref{fig:models} compares our scores with the paper for the three open models. Llama-3.2-90B matches closely (57.6\% and 57.9\%), which supports our evaluation setup. MedRAX scored well above all three.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=2pt, width=\columnwidth, height=5.2cm, bar width=16pt,
+  ymin=0, ymax=75, ytick={0,20,40,60},
+  ylabel={Accuracy (\%)}, label style={font=\small}, tick label style={font=\small},
+  symbolic x coords={LLaVA-Med,CheXagent,Llama-3.2-90B}, xtick=data, enlarge x limits=0.25,
+  axis lines*=left, axis line style={gridgray}, tick style={draw=none},
+  ymajorgrids, grid style={gridgray, very thin},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\footnotesize, text=ink},
+  legend style={draw=none, font=\small, at={(0.5,1.04)}, anchor=south, legend columns=2, /tikz/every even column/.append style={column sep=8pt}},
+  legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.22cm,0.14cm);}]
+\addplot[fill=ours, draw=none] coordinates {(LLaVA-Med,21.3) (CheXagent,36.3) (Llama-3.2-90B,57.6)};
+\addplot[fill=paper, draw=none] coordinates {(LLaVA-Med,28.7) (CheXagent,39.5) (Llama-3.2-90B,57.9)};
+\legend{Ours, Paper}
+\end{axis}
+\end{tikzpicture}
+\caption{Comparison models on ChestAgentBench. The order of the models is the same as in the paper.}
+\label{fig:models}
+\end{figure}
+
+\subsection{How the agent uses its tools}
+MedRAX made 10,614 tool calls on ChestAgentBench, about four per question. It used all six tools, and relied most on CheXagent and LLaVA-Med (Figure~\ref{fig:tools}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.74\columnwidth, height=5cm, bar width=9pt,
+  xmin=0, xmax=62, axis lines*=left, axis line style={gridgray},
+  xtick=\empty, tick style={draw=none},
+  symbolic y coords={Segmentation,MAIRA-2,Classifier,Report generator,LLaVA-Med,CheXagent},
+  ytick=data, tick label style={font=\small}, enlarge y limits=0.1,
+  nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
+  every node near coord/.append style={font=\footnotesize, text=ink}]
+\addplot[fill=ours, draw=none] coordinates {(53,CheXagent) (32,LLaVA-Med) (11,Report generator) (4,Classifier) (0.7,MAIRA-2) (0.1,Segmentation)};
+\end{axis}
+\end{tikzpicture}
+\caption{Share of tool calls on ChestAgentBench.}
+\label{fig:tools}
+\end{figure}
+
+\newpage
+\section{Scope and Notes}
+\begin{itemize}
+\item This work covers Tables~1 and~4 of the paper, as agreed.
+\item Our MedRAX scores use a newer controller than the paper, so the difference from the paper comes at least partly from the controller.
+\item SLAKE is a small test, and Gemini alone was asked for a direct short answer. The gain there should be confirmed on more data.
+\item Llama was run as a compressed (4-bit) copy.
+\end{itemize}
+
+\section{Conclusion and Next Steps}
+The MedRAX pipeline is implemented, all six tools work, and baseline results are ready on two benchmarks. The code, answers and logs are saved, so new methods can be tested on the same questions.
+
+Promising directions for the new paper are:
+\begin{enumerate}
+\item teaching the agent when to trust a tool;
+\item improving how it chooses between tools;
+\item adding stronger tools to the pipeline.
+\end{enumerate}
+New methods can be compared with both MedRAX and Gemini alone, since both baselines are ready.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\bibitem{medrax} A.~Fallahpour, J.~Ma, A.~Munim, H.~Lyu, and B.~Wang. MedRAX: Medical reasoning agent for chest X-ray. In \emph{ICML}, 2025. arXiv:2502.02673.
+\bibitem{chexagent} Z.~Chen et al. CheXagent: Towards a foundation model for chest X-ray interpretation. arXiv:2401.12208, 2024.
+\bibitem{llavamed} C.~Li et al. LLaVA-Med: Training a large language-and-vision assistant for biomedicine in one day. In \emph{NeurIPS}, 2023.
+\bibitem{maira} S.~Bannur et al. MAIRA-2: Grounded radiology report generation. arXiv:2406.04449, 2024.
+\bibitem{slake} B.~Liu et al. SLAKE: A semantically-labeled knowledge-enhanced dataset for medical visual question answering. In \emph{ISBI}, 2021.
+\end{thebibliography}
+\end{document}
